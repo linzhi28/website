@@ -209,43 +209,50 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 // --- 6. INITIALIZATION (DOM CONTENT LOADED) ---
 document.addEventListener('DOMContentLoaded', () => {
-    showSlides(slideIndex);
-    startAutoSlide();
+    try {
+        showSlides(slideIndex);
+        startAutoSlide();
+    } catch (err) {
+        console.error(err);
+    }
 
-    // Render Awal Katalog
-    renderProductsUI();
+    try {
+        if (typeof allProducts !== 'undefined' && Array.isArray(allProducts)) {
+            // Render Awal Katalog
+            renderProductsUI();
 
-    // Render Produk Unggulan di Home (Ambil 3 produk pertama)
-    const featuredGrid = document.getElementById('featuredGrid');
-    if (featuredGrid) {
-        allProducts.slice(0, 3).forEach(p => {
-            // --- LOGIKA DISKON PRODUK UNGGULAN ---
-            let htmlHarga = "";
-            if (p.discountPrice && p.discountPrice > 0) {
-                htmlHarga = `
-                    <div class="price-container" style="display:flex; flex-direction:column; gap:2px; margin-top:5px;">
-                        <span class="discount-price" style="color:#00ff88; font-weight:bold; font-size:1rem;">Rp ${p.discountPrice.toLocaleString('id-ID')}</span>
-                        <span class="original-price-slashed" style="color:#ff0000; text-decoration:line-through; font-size:0.85rem; font-weight:normal;">Rp ${p.price.toLocaleString('id-ID')}</span>
-                    </div>
-                `;
-            } else {
-                htmlHarga = `
-                    <p style="color:#00ff88; font-weight:bold; margin-top:5px; font-size:1rem;">Rp ${p.price.toLocaleString('id-ID')}</p>
-                `;
+            // Render Produk Unggulan di Home (Ambil 3 produk pertama)
+            const featuredGrid = document.getElementById('featuredGrid');
+            if (featuredGrid) {
+                allProducts.slice(0, 3).forEach(p => {
+                    let htmlHarga = "";
+                    if (p.discountPrice && p.discountPrice > 0) {
+                        htmlHarga = `
+                            <div class="price-container" style="display:flex; flex-direction:column; gap:2px; margin-top:5px;">
+                                <span class="discount-price" style="color:#00ff88; font-weight:bold; font-size:1rem;">Rp ${p.discountPrice.toLocaleString('id-ID')}</span>
+                                <span class="original-price-slashed" style="color:#ff0000; text-decoration:line-through; font-size:0.85rem; font-weight:normal;">Rp ${p.price.toLocaleString('id-ID')}</span>
+                            </div>
+                        `;
+                    } else {
+                        htmlHarga = `
+                            <p style="color:#00ff88; font-weight:bold; margin-top:5px; font-size:1rem;">Rp ${p.price.toLocaleString('id-ID')}</p>
+                        `;
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = 'product-card glass-card';
+                    card.onclick = () => window.bukaHalamanDetail(p.name);
+                    card.innerHTML = `
+                        <img src="${p.images[0]}" style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
+                        <h4 style="margin-top:10px; color:white;">${p.name}</h4>
+                        ${htmlHarga}
+                    `;
+                    featuredGrid.appendChild(card);
+                });
             }
-            // -------------------------------------
-
-            const card = document.createElement('div');
-            card.className = 'product-card glass-card';
-            card.onclick = () => window.bukaHalamanDetail(p.name);
-            card.innerHTML = `
-                <img src="${p.images[0]}" style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
-                <h4 style="margin-top:10px; color:white;">${p.name}</h4>
-                
-                ${htmlHarga}
-            `;
-            featuredGrid.appendChild(card);
-        });
+        }
+    } catch (err) {
+        console.error(err);
     }
 
     // Listener Kategori
@@ -259,7 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Listener Search
     const searchBtn = document.getElementById('searchButton');
-    if(searchBtn) {
+    if (searchBtn) {
         searchBtn.onclick = () => {
             const activeCat = document.querySelector('.cat-btn.active')?.dataset.cat || 'all';
             renderProductsUI(activeCat, document.getElementById('searchInput').value);
@@ -280,34 +287,29 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.nav-link').forEach(link => {
         link.onclick = function(e) {
             e.preventDefault();
-            window.tampilkanHalaman(this.dataset.target);
+            if (this.dataset.target) {
+                window.tampilkanHalaman(this.dataset.target);
+            }
             if (navMenu) navMenu.classList.remove('active');
             if (menuToggle) menuToggle.classList.remove('active');
         };
     });
-    window.perbesarFoto = (src) => {
-        const modal = document.getElementById("fotoModal");
-        const modalImg = document.getElementById("imgFull");
-        if(modal && modalImg) {
-            modal.style.display = "flex"; // Gunakan flex agar gambar di tengah
-            modalImg.src = src;
-        }
-    };
+
     // Fungsi untuk Membuka Modal (Perbesar Foto)
     window.perbesarFoto = (src) => {
         const modal = document.getElementById("fotoModal");
         const modalImg = document.getElementById("imgFull");
-        if(modal && modalImg) {
-            // Gunakan 'flex' agar CSS align-items: center berfungsi
-            modal.style.display = "flex"; 
+        if (modal && modalImg) {
+            modal.style.display = "flex";
             modalImg.src = src;
         }
     };
 
-    // Fungsi Baru untuk Menutup Modal
+    // Fungsi untuk Menutup Modal
     window.tutupModal = (event) => {
-        // Tutup hanya jika yang diklik adalah background modal ATAU tombol close
-        // (Kita sudah mencegah klik pada gambar dengan event.stopPropagation() di HTML)
-        document.getElementById("fotoModal").style.display = "none";
+        const modal = document.getElementById("fotoModal");
+        if (modal) {
+            modal.style.display = "none";
+        }
     };
 });
